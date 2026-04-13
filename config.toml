@@ -1,0 +1,83 @@
+[rate]
+qps = 30
+concurrent = 50
+jitter_ms = 50
+
+[timeouts]
+tcp_connect = 3.0
+tls_handshake = 5.0
+dns_query = 5.0
+mtr_total = 30.0
+
+[budget]
+warn_mb = 500
+halt_mb = 1000
+max_runtime_hours = 36
+
+[scope]
+skip_reserved = true
+ports = [443, 80]
+enable_ipv6 = true
+
+[corpus]
+umbrella_top_n = 100000
+sni_cap = 50000
+cloud_providers = ["aws", "gcp", "azure", "cloudflare", "fastly"]
+bulk_dns_resolvers = ["1.1.1.1", "8.8.8.8"]
+
+[phase0]
+known_allowed = [
+    "1.1.1.1:443",
+    "1.0.0.1:443",
+    "8.8.8.8:443",
+    "8.8.4.4:443",
+    "9.9.9.9:443",
+    "208.67.222.222:443",
+]
+known_allowed_domains = [
+    "cloudflare.com",
+    "google.com",
+    "microsoft.com",
+    "apple.com",
+    "wikipedia.org",
+]
+likely_blocked_domains = [
+    "facebook.com",
+    "twitter.com",
+    "instagram.com",
+    "youtube.com",
+    "reddit.com",
+    "tiktok.com",
+    "telegram.org",
+    "bbc.com",
+    "nytimes.com",
+    "wsj.com",
+]
+public_resolvers = ["1.1.1.1", "8.8.8.8", "9.9.9.9", "149.112.112.112", "208.67.222.222"]
+anchor_ips = ["1.1.1.1", "8.8.8.8"]
+
+[stealth]
+# Stealth bundle activated by --stealth. Values here override rate/scope at
+# runtime when the flag is set.
+qps = 5
+concurrent = 10
+jitter_ms = 200
+session_minutes = 15            # work window length
+session_gap_min_minutes = 30    # minimum rest between sessions
+session_gap_max_minutes = 60    # maximum rest (uniform-random in range)
+probe_style = "tls_http"        # tls_http | tcp
+ports = [443]                   # HTTPS only in stealth
+
+[trie]
+posterior_lower = 0.25
+posterior_upper = 0.75
+accept_threshold = 0.75
+reject_threshold = 0.25
+probes_per_prefix = 3
+max_bisect_depth = 29
+prior_cloud = 0.85
+prior_cdn = 0.80
+prior_isp = 0.30
+prior_residential = 0.20
+prior_bogon = 0.01
+prior_default = 0.40
